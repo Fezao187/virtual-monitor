@@ -1,0 +1,17 @@
+/.idea/
+/.opencode/
+/opencode.json
+
+# Rust
+**/target/
+**/*.rs.bk
+
+# macOS
+**/.DS_Store
+
+# IDEs
+.vscode/
+
+# Environment files
+*.env
+*.env.*

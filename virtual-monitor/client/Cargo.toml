@@ -1,0 +1,17 @@
+[package]
+name = "vm-client"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+vm-shared = { path = "../shared" }
+anyhow.workspace = true
+log.workspace = true
+env_logger.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sdl2 = { version = "0.37", features = ["bundled"] }
+lz4_flex = "0.11"
+clap = { version = "4", features = ["derive"] }
