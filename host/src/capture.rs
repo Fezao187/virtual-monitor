@@ -9,7 +9,6 @@
 use anyhow::{Context, Result};
 use scrap::{Capturer, Display};
 use std::io::ErrorKind;
-use std::time::Duration;
 
 pub struct ScreenCapture {
     capturer: Capturer,
@@ -58,6 +57,7 @@ impl ScreenCapture {
     }
 
     /// Stride (bytes per row) – scrap may pad rows.
+    #[allow(dead_code)]
     pub fn stride(&self) -> usize {
         // scrap guarantees stride = width * 4 on most platforms,
         // but we compute from capturer internals when available.
@@ -67,6 +67,7 @@ impl ScreenCapture {
 }
 
 /// Cheap BGRA→RGBA in-place conversion.
+#[allow(dead_code)]
 pub fn bgra_to_rgba(data: &mut [u8]) {
     for chunk in data.chunks_exact_mut(4) {
         chunk.swap(0, 2); // B ↔ R
@@ -75,12 +76,7 @@ pub fn bgra_to_rgba(data: &mut [u8]) {
 
 /// Down-scale a BGRA frame by a simple nearest-neighbour algorithm.
 /// Returns (new_width, new_height, scaled_data).
-pub fn scale_frame(
-    data: &[u8],
-    src_w: u32,
-    src_h: u32,
-    scale: f64,
-) -> (u32, u32, Vec<u8>) {
+pub fn scale_frame(data: &[u8], src_w: u32, src_h: u32, scale: f64) -> (u32, u32, Vec<u8>) {
     if (scale - 1.0).abs() < f64::EPSILON {
         return (src_w, src_h, data.to_vec());
     }

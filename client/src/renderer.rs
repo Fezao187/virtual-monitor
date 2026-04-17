@@ -10,7 +10,7 @@ use sdl2::event::Event;
 use sdl2::keyboard::Keycode;
 use sdl2::pixels::PixelFormatEnum;
 use sdl2::rect::Rect;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::net::TcpStream;
 use std::sync::mpsc;
 use std::time::Duration;
@@ -28,8 +28,7 @@ pub fn run(host_addr: &str) -> Result<()> {
     // -----------------------------------------------------------------------
     // Network connection (blocking TCP – runs on its own thread)
     // -----------------------------------------------------------------------
-    let mut stream =
-        TcpStream::connect(host_addr).context("failed to connect to host")?;
+    let mut stream = TcpStream::connect(host_addr).context("failed to connect to host")?;
     stream.set_nodelay(true)?;
     log::info!("Connected to host at {host_addr}");
 
@@ -94,10 +93,7 @@ pub fn run(host_addr: &str) -> Result<()> {
                     } else {
                         FullscreenType::Off
                     };
-                    canvas
-                        .window_mut()
-                        .set_fullscreen(new_fs)
-                        .ok();
+                    canvas.window_mut().set_fullscreen(new_fs).ok();
                 }
                 _ => {}
             }
@@ -144,10 +140,7 @@ pub fn run(host_addr: &str) -> Result<()> {
 }
 
 /// Receive frames from the TCP stream, decode, and send to render thread.
-fn receive_loop(
-    stream: &mut TcpStream,
-    tx: mpsc::SyncSender<DecodedFrame>,
-) -> Result<()> {
+fn receive_loop(stream: &mut TcpStream, tx: mpsc::SyncSender<DecodedFrame>) -> Result<()> {
     let mut buf = BytesMut::with_capacity(4 * 1024 * 1024);
     let mut decoder = FrameDecoder::new();
     let mut read_buf = [0u8; 256 * 1024];

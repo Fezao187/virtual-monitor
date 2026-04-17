@@ -12,6 +12,6 @@ tokio.workspace = true
 bytes.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sdl2 = { version = "0.37", features = ["bundled"] }
+sdl2 = "0.37"
 lz4_flex = "0.11"
 clap = { version = "4", features = ["derive"] }
