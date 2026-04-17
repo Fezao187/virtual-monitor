@@ -10,6 +10,36 @@ use anyhow::{Context, Result};
 use scrap::{Capturer, Display};
 use std::io::ErrorKind;
 
+/// On macOS, request screen-capture permission from the user.
+/// This triggers the system permission dialog if access has not yet been granted.
+#[cfg(target_os = "macos")]
+fn request_screen_capture_permission() -> bool {
+    extern "C" {
+        fn CGRequestScreenCaptureAccess() -> bool;
+        fn CGPreflightScreenCaptureAccess() -> bool;
+    }
+    unsafe {
+        if CGPreflightScreenCaptureAccess() {
+            return true;
+        }
+        log::info!("Requesting screen capture permission...");
+        let granted = CGRequestScreenCaptureAccess();
+        if !granted {
+            log::warn!(
+                "Screen capture permission was denied. \
+                 Please enable it in System Settings > Privacy & Security > Screen Recording, \
+                 then restart the app."
+            );
+        }
+        granted
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn request_screen_capture_permission() -> bool {
+    true
+}
+
 pub struct ScreenCapture {
     capturer: Capturer,
     width: u32,
@@ -19,6 +49,7 @@ pub struct ScreenCapture {
 impl ScreenCapture {
     /// Create a capturer for the primary display.
     pub fn new() -> Result<Self> {
+        request_screen_capture_permission();
         let display = Display::primary().context("failed to get primary display")?;
         let w = display.width() as u32;
         let h = display.height() as u32;
